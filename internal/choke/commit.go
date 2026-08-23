@@ -41,6 +41,9 @@ func (BodyValidator) Validate(it Item) error {
 }
 
 func ApplyValidated(v Validator, s Store, it Item) error {
-	_ = v.Validate(it)
+	// 套压越界校验必须先行；校验失败即返回，禁止吞错静默提交。
+	if err := v.Validate(it); err != nil {
+		return fmt.Errorf("choke validate: %w", err)
+	}
 	return s.Commit(it)
 }
